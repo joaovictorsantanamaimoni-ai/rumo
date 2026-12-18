@@ -3,9 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { Home } from "lucide-react";
 import { api } from "@/lib/api";
 import { loginSchema, registerSchema } from "@/lib/validation";
-import { Button, Field, PasswordField, ThemeToggle } from "./ui";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { PasswordField, ThemeToggle } from "@/components/ui";
 import { useApp } from "./providers";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
@@ -56,51 +61,84 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5 py-10">
-      <div className="mb-6 flex items-center justify-between">
-        <Link href="/" className="display text-3xl">
-          Rumo
+    <section className="flex min-h-screen flex-col items-center justify-center px-4 font-sans">
+      <div className="flex w-full max-w-sm items-center justify-between">
+        <Link href="/" aria-label="Voltar ao início">
+          <Home />
         </Link>
         <ThemeToggle />
       </div>
-      <form className="card space-y-4 p-6" onSubmit={onSubmit}>
-        <h1 className="text-3xl">{mode === "register" ? "Criar conta" : "Entrar"}</h1>
-        <p className="text-[var(--ink-soft)]">
-          {mode === "register"
-            ? "Crie sua conta para começar a organizar o mês."
-            : "Acesse seus lançamentos, orçamentos e metas."}
-        </p>
-        {mode === "register" ? (
-          <Field label="Nome">
-            <input name="name" autoComplete="name" required minLength={2} />
-          </Field>
-        ) : null}
-        <Field label="E-mail">
-          <input name="email" type="email" autoComplete="email" required />
-        </Field>
-        <PasswordField
-          label="Senha"
-          name="password"
-          autoComplete={mode === "register" ? "new-password" : "current-password"}
-          required
-          minLength={mode === "register" ? 8 : 1}
-        />
-        {error ? <p className="text-sm text-[var(--expense)]">{error}</p> : null}
-        <Button type="submit" disabled={busy} className="w-full">
-          {busy ? "Aguarde..." : mode === "register" ? "Criar conta" : "Entrar"}
-        </Button>
-        <p className="text-sm text-[var(--ink-soft)]">
-          {mode === "register" ? (
-            <>
-              Já tem conta? <Link href="/entrar">Entrar</Link>
-            </>
-          ) : (
-            <>
-              Ainda não tem conta? <Link href="/cadastro">Criar conta</Link>
-            </>
-          )}
-        </p>
-      </form>
-    </main>
+      <Card className="mt-12 w-full max-w-sm rounded-2xl">
+        <CardHeader>
+          <CardTitle className="text-center text-2xl">
+            {mode === "register" ? "Registro" : "Entrar"}
+          </CardTitle>
+          <CardDescription className="text-center">
+            {mode === "register"
+              ? "Crie uma conta gratuitamente"
+              : "Acesse sua conta para continuar"}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {error ? (
+            <div className="mb-4 flex flex-col rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700">
+              <strong className="font-bold">Erro!</strong>
+              <span>{error}</span>
+            </div>
+          ) : null}
+          <form onSubmit={onSubmit}>
+            {mode === "register" ? (
+              <div className="py-2">
+                <Label className="text-lg" htmlFor="name">
+                  Nome
+                </Label>
+                <Input id="name" name="name" placeholder="Seu nome" autoComplete="name" required />
+              </div>
+            ) : null}
+            <div className="py-2">
+              <Label className="text-lg" htmlFor="email">
+                E-mail
+              </Label>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="voce@email.com"
+                autoComplete="email"
+                required
+              />
+            </div>
+            <div className="py-2">
+              <PasswordField
+                label="Senha"
+                name="password"
+                placeholder="sua senha"
+                autoComplete={mode === "register" ? "new-password" : "current-password"}
+                required
+              />
+            </div>
+            <div className="flex flex-col gap-4 py-4">
+              <Button disabled={busy} className="w-full">
+                {busy ? "Aguarde..." : mode === "register" ? "Criar nova conta" : "Login"}
+              </Button>
+              {mode === "register" ? (
+                <Link className="text-center" href="/entrar">
+                  Já tenho uma conta
+                </Link>
+              ) : (
+                <div className="flex justify-between">
+                  <Link className="text-sm" href="/cadastro">
+                    Criar uma nova conta
+                  </Link>
+                  <Link className="text-sm" href="/">
+                    Voltar ao início
+                  </Link>
+                </div>
+              )}
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </section>
   );
 }

@@ -1,36 +1,20 @@
 "use client";
 
-import { Eye, EyeOff, Moon, Sun, X } from "lucide-react";
-import { useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
-import { useApp } from "./providers";
+import { Eye, EyeOff } from "lucide-react";
+import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ThemeToggle } from "@/components/theme-toggle";
 
-export function ThemeToggle() {
-  const { theme, toggleTheme } = useApp();
-  return (
-    <button
-      type="button"
-      className="btn btn-ghost"
-      onClick={toggleTheme}
-      aria-label={theme === "light" ? "Ativar tema escuro" : "Ativar tema claro"}
-    >
-      {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
-    </button>
-  );
-}
-
-export function Button({
-  children,
-  variant = "primary",
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "ghost" | "danger";
-}) {
-  return (
-    <button className={`btn btn-${variant}`} {...props}>
-      {children}
-    </button>
-  );
-}
+export { Button, ThemeToggle };
 
 export function Field({
   label,
@@ -40,10 +24,10 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="field">
-      <span>{label}</span>
+    <div className="grid gap-2">
+      <Label>{label}</Label>
       {children}
-    </label>
+    </div>
   );
 }
 
@@ -54,13 +38,15 @@ export function PasswordField({
   const id = useId();
   const [visible, setVisible] = useState(false);
   return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
+    <div className="grid gap-2">
+      <Label htmlFor={id} className="text-lg">
+        {label}
+      </Label>
       <div className="relative">
-        <input id={id} type={visible ? "text" : "password"} {...props} />
+        <Input id={id} type={visible ? "text" : "password"} {...props} />
         <button
           type="button"
-          className="absolute top-1/2 right-3 -translate-y-1/2 text-[var(--ink-soft)]"
+          className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground"
           onClick={() => setVisible((value) => !value)}
           aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
         >
@@ -73,28 +59,27 @@ export function PasswordField({
 
 export function Modal({
   title,
+  description,
   open,
   onClose,
   children,
 }: {
   title: string;
+  description?: string;
   open: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
-  if (!open) return null;
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <div className="card w-full max-w-lg p-5">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 id="modal-title" className="text-2xl">{title}</h2>
-          <button type="button" className="btn btn-ghost" onClick={onClose} aria-label="Fechar">
-            <X size={16} />
-          </button>
-        </div>
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="sm:max-w-[410px]">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          {description ? <DialogDescription>{description}</DialogDescription> : null}
+        </DialogHeader>
         {children}
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -116,13 +101,12 @@ export function ConfirmDialog({
   busy?: boolean;
 }) {
   return (
-    <Modal title={title} open={open} onClose={onCancel}>
-      <p className="mb-5 text-[var(--ink-soft)]">{message}</p>
+    <Modal title={title} description={message} open={open} onClose={onCancel}>
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" onClick={onCancel}>
+        <Button type="button" variant="outline" onClick={onCancel}>
           Cancelar
         </Button>
-        <Button type="button" variant="danger" onClick={onConfirm} disabled={busy}>
+        <Button type="button" variant="destructive" onClick={onConfirm} disabled={busy}>
           {busy ? "Excluindo..." : confirmLabel}
         </Button>
       </div>
@@ -132,9 +116,9 @@ export function ConfirmDialog({
 
 export function EmptyState({ title, text }: { title: string; text: string }) {
   return (
-    <div className="card px-6 py-12 text-center">
-      <h3 className="mb-2 text-2xl">{title}</h3>
-      <p className="text-[var(--ink-soft)]">{text}</p>
+    <div className="rounded-xl border bg-card px-6 py-12 text-center shadow">
+      <h3 className="mb-2 text-lg font-semibold">{title}</h3>
+      <p className="text-muted-foreground">{text}</p>
     </div>
   );
 }

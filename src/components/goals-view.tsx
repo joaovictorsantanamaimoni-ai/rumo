@@ -90,11 +90,11 @@ export function GoalsView() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="flex flex-col gap-8 p-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-4xl">Metas</h1>
-          <p className="text-[var(--ink-soft)]">Acompanhe o progresso das suas reservas.</p>
+          <h1 className="text-xl font-medium">Metas</h1>
+          <p className="text-sm text-muted-foreground">Acompanhe o progresso das suas reservas.</p>
         </div>
         <Button
           type="button"
@@ -117,11 +117,11 @@ export function GoalsView() {
           {goals.map((goal) => {
             const ratio = Math.min(100, (goal.currentCents / goal.targetCents) * 100);
             return (
-              <li key={goal.id} className="card p-5">
+              <li key={goal.id} className="rounded-xl border bg-card p-5 shadow">
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div>
                     <h2 className="text-2xl">{goal.name}</h2>
-                    <p className="text-sm text-[var(--ink-soft)]">
+                    <p className="text-sm text-muted-foreground">
                       {goal.deadline ? `Prazo: ${formatDateBR(goal.deadline)}` : "Sem prazo"}
                     </p>
                   </div>
@@ -150,10 +150,10 @@ export function GoalsView() {
                 <p className="mb-2">
                   {formatBRL(goal.currentCents)} de {formatBRL(goal.targetCents)}
                 </p>
-                <div className="h-2 rounded-full bg-[var(--bg-muted)]">
-                  <div className="h-2 rounded-full bg-[var(--accent)]" style={{ width: `${ratio}%` }} />
+                <div className="h-2 rounded-full bg-muted">
+                  <div className="h-2 rounded-full bg-primary" style={{ width: `${ratio}%` }} />
                 </div>
-                <p className="mt-2 text-sm text-[var(--ink-soft)]">{ratio.toFixed(0)}% concluído</p>
+                <p className="mt-2 text-sm text-muted-foreground">{ratio.toFixed(0)}% concluído</p>
               </li>
             );
           })}
