@@ -131,11 +131,11 @@ export function CategoriesView() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-8 p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-4xl">Categorias</h1>
-          <p className="text-[var(--ink-soft)]">Organize lançamentos e defina limites mensais.</p>
+          <h1 className="text-xl font-medium">Categorias</h1>
+          <p className="text-sm text-muted-foreground">Organize lançamentos e defina limites mensais.</p>
         </div>
         <Button
           type="button"
@@ -156,12 +156,12 @@ export function CategoriesView() {
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
           {categories.map((category) => (
-            <li key={category.id} className="card flex items-center justify-between p-4">
+            <li key={category.id} className="flex items-center justify-between rounded-xl border bg-card p-4 shadow">
               <div className="flex items-center gap-3">
                 <span className="h-4 w-4 rounded-full" style={{ background: category.color }} />
                 <div>
                   <strong>{category.name}</strong>
-                  <p className="text-sm text-[var(--ink-soft)]">{KIND_LABEL[category.kind]}</p>
+                  <p className="text-sm text-muted-foreground">{KIND_LABEL[category.kind]}</p>
                 </div>
               </div>
               <div className="flex gap-2">
@@ -185,7 +185,7 @@ export function CategoriesView() {
         </ul>
       )}
 
-      <section className="card space-y-4 p-5">
+      <section className="space-y-4 rounded-xl border bg-card p-5 shadow">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <h2 className="text-2xl">Orçamentos do mês</h2>
           <Field label="Mês">
@@ -213,7 +213,7 @@ export function CategoriesView() {
           <Button type="submit" className="self-end">Salvar limite</Button>
         </form>
         {budgets.length === 0 ? (
-          <p className="text-[var(--ink-soft)]">Nenhum limite definido para este mês.</p>
+          <p className="text-muted-foreground">Nenhum limite definido para este mês.</p>
         ) : (
           <ul className="space-y-3">
             {budgets.map((budget) => {
@@ -226,12 +226,12 @@ export function CategoriesView() {
                       {formatBRL(budget.spent_cents)} / {formatBRL(budget.limit_cents)}
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-[var(--bg-muted)]">
+                  <div className="h-2 rounded-full bg-muted">
                     <div
                       className="h-2 rounded-full"
                       style={{
                         width: `${ratio}%`,
-                        background: ratio >= 100 ? "var(--expense)" : budget.category_color,
+                        background: ratio >= 100 ? "#dc2626" : budget.category_color,
                       }}
                     />
                   </div>

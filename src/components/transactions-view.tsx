@@ -207,11 +207,11 @@ export function TransactionsView() {
   const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
   return (
-    <div className="space-y-5">
+    <div className="flex flex-col gap-8 p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-4xl">Lançamentos</h1>
-          <p className="text-[var(--ink-soft)]">Entradas e saídas com filtros e totais do conjunto filtrado.</p>
+          <h1 className="text-xl font-medium">Lançamentos</h1>
+          <p className="text-sm text-muted-foreground">Entradas e saídas com filtros e totais do conjunto filtrado.</p>
         </div>
         <div className="flex gap-2">
           <Button type="button" variant="ghost" onClick={exportCsv}>
@@ -223,7 +223,7 @@ export function TransactionsView() {
         </div>
       </div>
 
-      <div className="card grid gap-3 p-4 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid gap-3 rounded-xl border bg-card p-4 shadow md:grid-cols-3 xl:grid-cols-6">
         <Field label="Buscar">
           <input value={q} onChange={(e) => { setPage(1); setQ(e.target.value); }} placeholder="Descrição ou observação" />
         </Field>
@@ -273,10 +273,10 @@ export function TransactionsView() {
       ) : data.items.length === 0 ? (
         <EmptyState title="Nenhum lançamento" text="Crie o primeiro lançamento ou ajuste os filtros." />
       ) : (
-        <div className="card overflow-x-auto">
+        <div className="overflow-x-auto rounded-md border">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead>
-              <tr className="border-b border-[var(--line)] text-[var(--ink-soft)]">
+              <tr className="border-b text-muted-foreground">
                 <th className="px-4 py-3">Data</th>
                 <th className="px-4 py-3">Descrição</th>
                 <th className="px-4 py-3">Categoria</th>
@@ -287,12 +287,12 @@ export function TransactionsView() {
             </thead>
             <tbody>
               {data.items.map((item) => (
-                <tr key={item.id} className="border-b border-[var(--line)]">
+                <tr key={item.id} className="border-b">
                   <td className="px-4 py-3">{formatDateBR(item.occurredOn)}</td>
                   <td className="px-4 py-3">{item.description}</td>
                   <td className="px-4 py-3">{item.categoryName}</td>
                   <td className="px-4 py-3">{PAYMENT_LABELS[item.paymentMethod]}</td>
-                  <td className={`px-4 py-3 font-semibold ${item.type === "income" ? "income" : "expense"}`}>
+                  <td className={`px-4 py-3 font-semibold ${item.type === "income" ? "text-green-600" : "text-red-600"}`}>
                     {item.type === "income" ? "+" : "−"} {formatBRL(item.amountCents)}
                   </td>
                   <td className="px-4 py-3">
@@ -309,7 +309,7 @@ export function TransactionsView() {
       )}
 
       {data ? (
-        <div className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow sm:flex-row sm:items-center sm:justify-between">
           <p>
             {data.total} lançamentos · Entradas {formatBRL(data.totals.incomeCents)} · Saídas {formatBRL(data.totals.expenseCents)} · Saldo {formatBRL(data.totals.netCents)}
           </p>

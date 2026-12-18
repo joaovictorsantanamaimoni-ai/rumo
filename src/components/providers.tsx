@@ -10,17 +10,24 @@ import {
   type ReactNode,
 } from "react";
 
-type Theme = "light" | "dark";
+type Theme = "light" | "dark" | "system";
 
 type Toast = { id: number; message: string; tone: "ok" | "error" };
 
 type AppContextValue = {
   theme: Theme;
-  toggleTheme: () => void;
+  setTheme: (theme: Theme) => void;
   toast: (message: string, tone?: "ok" | "error") => void;
 };
 
 const AppContext = createContext<AppContextValue | null>(null);
+
+function applyTheme(theme: Theme) {
+  const dark =
+    theme === "dark" ||
+    (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.classList.toggle("dark", dark);
+}
 
 function subscribeTheme(onStoreChange: () => void) {
   window.addEventListener("rumo-theme", onStoreChange);
@@ -32,22 +39,22 @@ function subscribeTheme(onStoreChange: () => void) {
 }
 
 function getThemeSnapshot(): Theme {
-  const current = document.documentElement.dataset.theme;
-  return current === "dark" ? "dark" : "light";
+  const stored = window.localStorage.getItem("rumo-theme");
+  if (stored === "dark" || stored === "light" || stored === "system") return stored;
+  return "system";
 }
 
 function getServerTheme(): Theme {
-  return "light";
+  return "system";
 }
 
 export function Providers({ children }: { children: ReactNode }) {
   const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerTheme);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  const toggleTheme = useCallback(() => {
-    const next = getThemeSnapshot() === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
+  const setTheme = useCallback((next: Theme) => {
     window.localStorage.setItem("rumo-theme", next);
+    applyTheme(next);
     window.dispatchEvent(new Event("rumo-theme"));
   }, []);
 
@@ -59,10 +66,7 @@ export function Providers({ children }: { children: ReactNode }) {
     }, 3200);
   }, []);
 
-  const value = useMemo(
-    () => ({ theme, toggleTheme, toast }),
-    [theme, toggleTheme, toast],
-  );
+  const value = useMemo(() => ({ theme, setTheme, toast }), [theme, setTheme, toast]);
 
   return (
     <AppContext.Provider value={value}>
@@ -71,8 +75,11 @@ export function Providers({ children }: { children: ReactNode }) {
         {toasts.map((item) => (
           <div
             key={item.id}
-            className="card px-4 py-3 text-sm"
-            style={{ borderColor: item.tone === "error" ? "var(--expense)" : "var(--accent)" }}
+            className="rounded-md border bg-background px-4 py-3 text-sm shadow-lg"
+            style={{
+              borderColor:
+                item.tone === "error" ? "hsl(var(--destructive))" : "hsl(var(--border))",
+            }}
           >
             {item.message}
           </div>
